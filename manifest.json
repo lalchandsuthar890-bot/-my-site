@@ -1,0 +1,15 @@
+{
+  "name": "Alpha Ads Agency",
+  "short_name": "Alpha Ads",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c321f",
+  "theme_color": "#0c321f",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
