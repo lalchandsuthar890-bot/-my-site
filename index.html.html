@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alpha Media Agency – Ad Cards</title>
+<meta name="claude:search" content="Alpha Media Agency ad card ordering TEST demo with shared data across devices. A client view to order an advertising card with a minimum $10 top-up and see their cards, and an admin view to approve or reject pending orders. Works like a small card-issuing dashboard or prepaid ad-spend portal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--olive:#7F9257;--olive-ink:#10200A;--bg:#F3F5F8;--surface:#fff;--ink:#101828;--muted:#5B667A;--line:#D9DFE8;--brand:#5E7A2B;--brand-ink:#fff;--ok:#0B7A4B;--warn:#9A5B00;--bad:#B42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--olive:#4A5E2A;--olive-ink:#F1F6E8;--bg:#0B1220;--surface:#131C2E;--ink:#EAF0FA;--muted:#9AA7BF;--line:#26324A;--brand:#A8C26B;--brand-ink:#10200A;--ok:#4ADE9B;--warn:#F5B84B;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--olive:#4A5E2A;--olive-ink:#F1F6E8;--bg:#0B1220;--surface:#131C2E;--ink:#EAF0FA;--muted:#9AA7BF;--line:#26324A;--brand:#A8C26B;--brand-ink:#10200A;--ok:#4ADE9B;--warn:#F5B84B;--bad:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs a{padding:6px 14px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.tabs a.on{background:var(--brand);color:var(--brand-ink)}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0 0 6px;font-weight:800}
+h2{font-size:18px;margin:28px 0 10px}
+p.sub{color:var(--muted);margin:0 0 20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:12px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;gap:12px}
+.card{border-radius:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#6F8A3A,#2F3F18);min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.card.pending{background:linear-gradient(135deg,#6B7385,#3A4153)}
+.card .top{display:flex;justify-content:space-between;font-weight:600}
+.card .num{font-size:22px;letter-spacing:.12em;font-weight:600}
+.card .bot{display:flex;justify-content:space-between;align-items:end;font-size:14px;opacity:.95}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.b-pending{color:var(--warn)}.b-active{color:var(--ok)}.b-rejected{color:var(--bad)}
+.order{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.order:last-child{border-bottom:0}
+.order small{color:var(--muted);display:block}
+.empty{color:var(--muted);padding:12px 0}
+.toast{position:fixed;z-index:50;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-shadow:0 6px 20px rgba(0,0,0,.25);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;display:none;max-width:90%}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+button:disabled{opacity:.75;cursor:wait}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}}
+.bal{background:var(--olive);color:var(--olive-ink);border-radius:20px;padding:18px}
+.bal small{font-size:15px;opacity:.85}
+.bal .amt{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+.bal .row button{flex:1;border-radius:999px}
+.bal .b1{background:rgba(255,255,255,.88);color:#1a2410}
+.nav-row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;line-height:1.3}
+.scn .ic{font-size:22px;display:block;margin-bottom:8px}
+.scn b{display:block;font-size:17px}
+.scn span:last-child{color:var(--muted);font-size:13px;font-weight:400}
+.bn{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.bn a{flex:1;text-align:center;padding:10px 0;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.bn a.on{color:var(--brand)}
+.bn a i{display:block;font-style:normal;font-size:20px}
+.back{background:none;color:var(--muted);padding:0;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.kv>span:first-child{color:var(--muted)}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--olive);color:var(--olive-ink);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.fv{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;margin-bottom:12px}
+.coin{width:28px;height:28px;border-radius:50%;background:#26A17B;color:#fff;display:grid;place-items:center;font-weight:800}
+.warn{background:#FFF6E0;color:#8A4B00;border:1px solid #E8C26A;border-radius:14px;padding:12px 14px;margin:4px 0 16px;font-size:14px}
+.warn b{display:block;margin-bottom:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3A2E10;color:#F5C979;border-color:#6B5320}}
+:root[data-theme="dark"] .warn{background:#3A2E10;color:#F5C979;border-color:#6B5320}
+.pill{display:inline-block;background:var(--line);color:var(--brand);font-weight:700;font-size:14px;padding:6px 16px;border-radius:999px;margin:6px 0 12px}
+.qr{width:240px;max-width:100%;height:auto;background:#fff;border-radius:16px;display:block;margin:0 auto 16px;border:1px solid var(--line)}
+.addr{width:100%;margin-top:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;line-height:1.35;padding:12px 16px}
+.hl{color:var(--brand);font-weight:700}
+.red{color:var(--bad);font-weight:600;text-align:center;font-size:14px;margin:12px 0}
+.bul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.bul li{margin:4px 0}
+.b-approved{color:var(--ok)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--muted);display:block;font-size:13px}
+.stat b{font-size:24px;letter-spacing:-.02em;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.hot{border-color:var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.bal .b2{background:transparent;color:inherit;border:1.5px solid currentColor}
+.tabsx{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 16px;padding-bottom:4px}
+.chip{white-space:nowrap}
+.card .num{font-size:20px}
+.feebox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14px;width:100%}
+.feebox .fb-t{font-size:16px;margin-bottom:4px}
+.feebox .kv{padding:6px 0}
+.stack{padding-bottom:70px}
+.sc{width:100%;height:190px;margin:0 0 -62px;border:0;border-radius:20px;padding:16px;color:#fff;text-align:left;position:relative;box-shadow:0 -6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:space-between;transform-origin:50% 100%;will-change:transform;animation:rise .5s ease backwards;cursor:pointer}
+.sc:last-child{margin-bottom:0}
+.sc .r1{display:flex;justify-content:space-between;gap:10px;width:100%}
+.sc .nm{font-weight:800;font-size:18px}
+.sc .big{font-size:17px;font-weight:700;letter-spacing:.04em}
+.sc .sm{font-size:13px;opacity:.85;font-weight:600;text-transform:capitalize}
+.sc.c0{background:linear-gradient(135deg,#6F8A3A,#2F3F18)}
+.sc.c1{background:linear-gradient(135deg,#3B5BDB,#1B2A6B)}
+.sc.c2{background:linear-gradient(135deg,#8E44AD,#44145C)}
+.sc.c3{background:linear-gradient(135deg,#0E8F83,#06403B)}
+.sc.c4{background:linear-gradient(135deg,#B4531F,#5A230A)}
+.sc.off{background:linear-gradient(135deg,#6B7385,#3A4153)}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){.sc{animation:none}}
+.b-cancelled{color:var(--bad)}
+.nkin{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:4px 8px;margin:0;width:150px;font-weight:600}
+.nkin::placeholder{color:rgba(255,255,255,.7)}
+.pen{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:2px 9px;font-size:14px;margin-left:6px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">Alpha Media Agency</div>
+<nav class="tabs" aria-label="Switch view"><a href="#client" id="t-client">Client</a><a href="#admin" id="t-admin">Admin</a></nav>
+</header>
+<main id="app"></main>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+
+var DB={c:{},d:null,ready:false,get:function(k){return DB.c[k]===undefined?null:DB.c[k]},
+set:function(k,v){DB.c[k]=v;if(DB.ready&&DB.d){try{DB.d.doc("ama/"+k).set({v:v}).catch(function(){toast("Could not save to shared database")})}catch(e){}}}};
+async function boot(){
+  var app=document.getElementById("app"),keys=["ama_orders_v1","ama_tops_v1","ama_wd_v1","ama_cf_v1","ama_users_v1","ama_log_v1"],got={},timer;
+  app.innerHTML='<p class="sub" style="text-align:center;margin-top:40px">Loading shared data…</p>';
+  var db=null;try{db=await claude.use("db")}catch(e){}
+  if(!db){app.innerHTML='<h1>Cannot open shared data</h1><p class="sub">Open this page inside Claude while signed in to your Claude account.</p>';return}
+  DB.d=db.collection("ama");
+  timer=setTimeout(function(){if(!DB.ready)app.innerHTML='<h1>Cannot reach shared data yet</h1><p class="sub">Check your internet and reopen the page.</p>'},10000);
+  keys.forEach(function(k){
+    db.doc("ama/"+k).onSnapshot(function(snap){
+      if(snap.metadata&&snap.metadata.fromCache&&!got[k])return;
+      var v=snap.exists?snap.data().v:null,first=!got[k];got[k]=1;
+      var changed=DB.c[k]!==v&&!(DB.c[k]===undefined&&v===null);
+      if(v!==null)DB.c[k]=v;
+      if(!DB.ready){if(keys.every(function(x){return got[x]})){DB.ready=true;clearTimeout(timer);view()}return}
+      var a=document.activeElement,typing=a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName);
+      if(changed&&!typing)view();
+    },function(){});
+  });
+}
+var KEY="ama_orders_v1",MIN=10;
+function load(){try{return JSON.parse(DB.get(KEY)||"[]")}catch(e){return[]}}
+function save(o){try{DB.set(KEY,JSON.stringify(o))}catch(e){}}
+var orders=load();
+function go(btn,fn,ms){
+  if(btn.dataset.busy)return;
+  btn.dataset.busy="1";btn.disabled=true;var old=btn.innerHTML;
+  btn.innerHTML='<span class="spin"></span>Please wait…';
+  setTimeout(function(){fn(btn);btn.disabled=false;btn.dataset.busy="";btn.innerHTML=old},ms||1200);
+}
+function toast(m,ms){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},ms||2600)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function money(n){return "$"+Number(n).toFixed(2)}
+
+/* Provider hook: replace with your card provider’s API call.
+   It should return only a masked reference (last4 and provider id).
+   Never store full card number or CVV in this app. */
+function issueCard(order){
+  return {last4:String(1000+Math.floor(Math.random()*9000)),providerRef:"pending-provider-"+order.id};
+}
+
+function view(){
+  var h=location.hash==="#admin"?"admin":"client";
+  document.getElementById("t-client").className=h==="client"?"on":"";
+  document.getElementById("t-admin").className=h==="admin"?"on":"";
+  orders=load();
+  var app=document.getElementById("app");
+  if(h==="admin")app.innerHTML=sessionStorage.getItem("ama_admin")==="1"?admin():adminGate();
+  else app.innerHTML=curUser()?client():authView();
+  fx();
+}
+
+var scr="home",scn="";
+var SCN=[{k:"Advertising",e:"📣",d:"FB · Google · TikTok"},{k:"Subscriptions",e:"🔁",d:"ChatGPT · Netflix"},{k:"E-commerce",e:"🛒",d:"Amazon · Shopee"},{k:"Cloud services",e:"☁️",d:"AWS · Azure · GCP"},{k:"Daily spend",e:"🎮",d:"Steam · Google Play"},{k:"Business travel",e:"✈️",d:"Flights · Hotels · Airbnb"}];
+function nav(s,k){scr=s;scn=k||"";window.scrollTo(0,0);view()}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-nav]");
+  if(b){e.preventDefault();nav(b.dataset.nav,b.dataset.k);return}
+  b=e.target.closest("[data-cp]");if(b){cp(b.dataset.cp);return}
+  b=e.target.closest("[data-edit]");if(b){nickEdit=Number(b.dataset.edit)||null;view();var ni=document.getElementById("nk");if(ni)ni.focus();return}
+  b=e.target.closest("[data-atab]");if(b){aTab=b.dataset.atab;window.scrollTo(0,0);view();return}
+  b=e.target.closest("[data-more]");if(b){lim[b.dataset.more]+=10;view();return}
+  b=e.target.closest("[data-soon]");if(b)toast("Currently under maintenance. It will take a little time.");
+});
+function cp(t){
+  try{navigator.clipboard.writeText(t).then(function(){toast("Copied")},function(){toast("Copy is blocked here. Select and copy manually")})}
+  catch(x){toast("Copy is blocked here. Select and copy manually")}
+}
+function mkInvite(){var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789",a=new Uint8Array(10);crypto.getRandomValues(a);return Array.from(a).map(function(x){return c[x%c.length]}).join("")}
+function setUser(u){saveUsers(users().map(function(x){return x.email===u.email?u:x}))}
+function bottom(){
+  return '<nav class="bn" aria-label="Main"><a href="#client" data-nav="home"'+(scr!=="me"?' class="on"':'')+'><i>💳</i>Cards</a><a href="#client" data-nav="me"'+(scr==="me"?' class="on"':'')+'><i>👤</i>Me</a></nav>';
+}
+function doneView(me){
+  return '<div class="panel" style="text-align:center;margin-top:24px"><div style="font-size:44px">⏳</div><h1 style="font-size:24px">Card request is pending</h1><p class="sub">Your '+esc(scn)+' card request has been submitted. Please check the result after 10 minutes.</p><button style="width:100%;margin-bottom:8px" data-nav="cards">Check my cards</button><button class="ghost" style="width:100%" data-nav="home">Back to home</button></div>';
+}
+function backBtn(){return '<button class="back" data-nav="home">‹ Back</button>'}
+function client(){
+  var me=curUser();
+  var h=scr==="me"?meView(me):scr==="cards"?cardsView(me):scr==="card"?cardView(me):scr==="history"?histView(me):scr==="security"?secView(me):scr==="order"?orderView(me):scr==="topup"?topupView(me):scr==="withdraw"?wdView(me):scr==="done"?doneView(me):homeView(me);
+  return h+bottom();
+}
+function homeView(me){
+  var h='<div class="bal"><small>Account balance</small><div class="amt">'+money(me.wallet||0)+'</div><div class="row"><button class="b1" data-nav="topup">Top up</button><button class="b2" data-nav="withdraw">Withdraw</button></div></div>';
+  h+='<button class="nav-row" data-nav="cards"><span>💳 My cards</span><span>›</span></button>';
+  h+='<button class="nav-row" data-soon="1"><span>🪪 Card Holder Management</span><span>›</span></button>';
+  h+='<h2>Open by scenario</h2><p class="sub" style="margin-bottom:12px">Pick a scenario to order a card for it.</p><div class="grid2">';
+  SCN.forEach(function(s){h+='<button class="scn" data-nav="order" data-k="'+s.k+'"><span class="ic">'+s.e+'</span><b>'+s.k+'</b><span>'+s.d+'</span></button>'});
+  return h+'</div>';
+}
+var chain="bep20";
+var CH={
+  bep20:{name:"BSC (BEP20)",net:"BSC Network",addr:"0xDEMO0000000000000000000000000000DEMOONLY",qr:"data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 240 240%27%3E%3Crect width=%27240%27 height=%27240%27 fill=%27%23fff%27/%3E%3Ctext x=%27120%27 y=%27125%27 font-size=%2728%27 text-anchor=%27middle%27 fill=%27%23c00%27 font-family=%27sans-serif%27%3EDEMO ONLY%3C/text%3E%3C/svg%3E"},
+  trc20:{name:"TRON (TRC20)",net:"TRON Network",addr:"TDEMO000000000000000000000DEMOONLY",qr:"data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 240 240%27%3E%3Crect width=%27240%27 height=%27240%27 fill=%27%23fff%27/%3E%3Ctext x=%27120%27 y=%27125%27 font-size=%2728%27 text-anchor=%27middle%27 fill=%27%23c00%27 font-family=%27sans-serif%27%3EDEMO ONLY%3C/text%3E%3C/svg%3E"}
+};
+function setChain(v){chain=v;view()}
+function hl(a){return '<span class="hl">'+a.slice(0,6)+'</span>'+a.slice(6,-6)+'<span class="hl">'+a.slice(-6)+'</span>'}
+function tops(){try{return JSON.parse(DB.get("ama_tops_v1")||"[]")}catch(e){return[]}}
+function saveTops(t){try{DB.set("ama_tops_v1",JSON.stringify(t))}catch(e){}}
+function topupView(me){
+  var c=CH[chain];
+  var h=backBtn()+'<h1>Top up</h1><p class="sub">Deposit USDT. Minimum $'+MIN+'.</p>';
+  h+='<label>Currency</label><div class="fv"><span class="coin">₮</span>USDT</div>';
+  h+='<label for="chs">Chain</label><select id="chs" onchange="setChain(this.value)"><option value="bep20"'+(chain==="bep20"?" selected":"")+'>BSC (BEP20)</option><option value="trc20"'+(chain==="trc20"?" selected":"")+'>TRON (TRC20)</option></select>';
+  h+='<div class="warn"><b>Confirm network before depositing</b>The deposit network must match the network of the sending platform. Choosing the wrong network can cause permanent loss of funds.</div>';
+  h+='<div style="text-align:center"><span class="pill">'+c.net+'</span><img class="qr" src="'+c.qr+'" alt="Deposit QR code for '+c.name+'"></div>';
+  h+='<button style="width:100%;border-radius:999px;padding:14px" data-cp="'+c.addr+'">Copy address</button>';
+  h+='<button class="addr" data-cp="'+c.addr+'">'+hl(c.addr)+' 📋</button>';
+  h+='<p class="red">DEMO ONLY: this is a fake test address. Do not send real money.</p>';
+  h+='<div class="panel"><ul class="bul"><li>Send only USDT on '+c.name+'.</li><li>Credit is added after network confirmations and admin approval.</li><li>Do not deposit any currency other than USDT.</li></ul></div>';
+  h+='<h2>After you send</h2><div class="panel"><label for="ta">Amount sent (USDT)</label><input id="ta" data-calc="tp" data-rate="0.01" type="number" inputmode="decimal" min="'+MIN+'" step="1" value="'+MIN+'"><label for="tx">Transaction hash (optional)</label><input id="tx" autocomplete="off" placeholder="Paste TXID here">'+feeBox("tp",0.01,MIN,"Credited to wallet")+'<button onclick="go(this,topupReq,1800)">I have paid</button></div>';
+  var mt=tops().filter(function(t){return t.email===me.email}).reverse().slice(0,5);
+  if(mt.length){
+    h+='<h2>Your top-ups</h2><div class="panel">';
+    mt.forEach(function(t){h+='<div class="order"><div><strong>'+money(t.amount)+'</strong><small>'+esc(t.chain)+' · '+esc(t.created)+'</small></div><span class="badge b-'+t.status+'">'+t.status+'</span></div>'});
+    h+='</div>';
+  }
+  return h;
+}
+function topupReq(){
+  var me=curUser(),a=parseFloat(document.getElementById("ta").value);
+  if(!(a>=MIN))return toast("Minimum amount is $"+MIN);
+  var t=tops();
+  t.push({id:Date.now(),email:me.email,name:me.name,amount:a,fee:fee2(a,0.01),net:Math.round((a-fee2(a,0.01))*100)/100,chain:CH[chain].name,txid:document.getElementById("tx").value.trim(),status:"pending",created:new Date().toLocaleString()});
+  saveTops(t);toast("Top-up request sent for approval");view();
+}
+var dFilter="pending";
+function setDF(f){dFilter=f;view()}
+function wds(){try{return JSON.parse(DB.get("ama_wd_v1")||"[]")}catch(e){return[]}}
+function saveWds(t){try{DB.set("ama_wd_v1",JSON.stringify(t))}catch(e){}}
+var wFilter="pending",tmpPw={};
+function setWF(f){wFilter=f;view()}
+function stats(){
+  var t=tops(),w=wds(),cf=cfs(),us=users();
+  function sum(a,st){return a.filter(function(x){return x.status===st}).reduce(function(n,x){return n+x.amount},0)}
+  function cnt(a,st){return a.filter(function(x){return x.status===st}).length}
+  var po=orders.filter(function(o){return o.status==="pending"}).length;
+  var rev=0;t.forEach(function(x){if(x.status==="approved")rev+=x.fee||0});cf.forEach(function(x){if(x.status==="approved")rev+=x.fee||0});w.forEach(function(x){if(x.status==="approved")rev+=x.fee||0});orders.forEach(function(o){if(o.status==="active"||o.status==="cancelled")rev+=(o.issueFee||0)+(o.topupFee||0)});rev=Math.round(rev*100)/100;
+  var act=orders.filter(function(o){return o.status==="active"});
+  var funds=us.reduce(function(n,u){return n+(u.wallet||0)},0),oncards=act.reduce(function(n,o){return n+o.balance},0);
+  var c=[["Revenue (fees)",money(rev),"earned so far"],["Pending deposits",money(sum(t,"pending")),cnt(t,"pending")+" request(s) waiting",1],["Approved deposits",money(sum(t,"approved")),cnt(t,"approved")+" approved"],["Pending withdrawals",money(sum(w,"pending")),cnt(w,"pending")+" request(s) waiting",1],["Paid withdrawals",money(sum(w,"approved")),cnt(w,"approved")+" paid"],["Wallet funds",money(funds),"across all wallets"],["Card funds",money(oncards),"on active cards"],["Pending card funding",money(sum(cf,"pending")),cnt(cf,"pending")+" request(s) waiting",1],["Approved card funding",money(sum(cf,"approved")),cnt(cf,"approved")+" approved"],["Total users",us.length,"accounts created"],["Active cards",act.length,"live now"],["Pending card orders",po,"waiting for approval"],["Rejected requests",cnt(t,"rejected")+cnt(w,"rejected")+cnt(cf,"rejected"),"all request types"],["Blocked users",us.filter(function(u){return u.blocked}).length,"accounts"]];
+  var h='<div class="stats">';
+  c.forEach(function(x){h+='<div class="stat'+(x[3]?" hot":"")+'"><small>'+x[0]+'</small><b>'+x[1]+'</b><span>'+x[2]+'</span></div>'});
+  return h+'</div>';
+}
+function wdView(me){
+  var h=backBtn()+'<h1>Withdraw</h1><p class="sub">Your balance: '+money(me.wallet||0)+'. Minimum $'+MIN+'. The amount is held until the request is processed.</p>';
+  h+='<div class="panel"><label for="wc">Chain</label><select id="wc"><option value="bep20">BSC (BEP20)</option><option value="trc20">TRON (TRC20)</option></select>';
+  h+='<label for="wa">Your USDT wallet address</label><input id="wa" autocomplete="off" placeholder="Paste your address"><label for="wm">Amount (USDT)</label><input id="wm" data-calc="wd" data-rate="0.01" type="number" inputmode="decimal" min="'+MIN+'" step="1" value="'+MIN+'">';
+  h+=wdBox(MIN);
+  h+='<button onclick="go(this,wdReq,1800)">Request withdrawal</button></div>';
+  var mw=wds().filter(function(t){return t.email===me.email}).reverse().slice(0,5);
+  if(mw.length){
+    h+='<h2>Your withdrawals</h2><div class="panel">';
+    mw.forEach(function(t){h+='<div class="order"><div><strong>'+money(t.amount)+'</strong><small>'+esc(t.chain)+' · '+esc(t.created)+'</small></div><span class="badge b-'+t.status+'">'+t.status+'</span></div>'});
+    h+='</div>';
+  }
+  return h;
+}
+function wdBox(a){
+  var pc=fee2(a,0.01);
+  return '<div class="feebox"><div class="fb-t">You will withdraw <b id="wd-amt">'+money(a)+'</b></div>'+kvr("Transaction fee (per transaction)","−"+money(1))+kvr("Withdrawal fee (1%)",'<span id="wd-pct">−'+money(pc)+'</span>')+kvr("Additional charges",money(0))+kvr("Hidden charges",money(0))+kvr("You will receive",'<b id="wd-net">'+money(Math.max(0,Math.round((a-1-pc)*100)/100))+'</b>')+'</div>';
+}
+function wdReq(){
+  var me=curUser(),ch=document.getElementById("wc").value,ad=document.getElementById("wa").value.trim(),a=parseFloat(document.getElementById("wm").value);
+  var ok=ch==="bep20"?/^0x[a-fA-F0-9]{40}$/.test(ad):/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(ad);
+  if(!ok)return toast("Enter a valid "+(ch==="bep20"?"BEP20":"TRC20")+" address");
+  if(!(a>=MIN))return toast("Minimum amount is $"+MIN);
+  if(a>(me.wallet||0))return toast("Insufficient balance. Please top up first");
+  me.wallet=(me.wallet||0)-a;setUser(me);
+  var t=wds();
+  t.push({id:Date.now(),email:me.email,name:me.name,amount:a,fee:Math.round((1+a*0.01)*100)/100,net:Math.round((a-1-fee2(a,0.01))*100)/100,chain:CH[ch].name,addr:ad,status:"pending",created:new Date().toLocaleString()});
+  saveWds(t);toast("Withdrawal request sent");view();
+}
+function wdAdmin(){
+  var t=wds(),us=users();
+  var f=[["pending","Pending"],["approved","Paid"],["rejected","Rejected"],["all","All"]];
+  var h='<h2>Withdrawals</h2><div class="chips">';
+  f.forEach(function(x){
+    var n=x[0]==="all"?t.length:t.filter(function(y){return y.status===x[0]}).length;
+    h+='<button class="chip'+(wFilter===x[0]?" on":"")+'" data-f="'+x[0]+'" onclick="setWF(this.dataset.f)">'+x[1]+' ('+n+')</button>';
+  });
+  h+='</div><div class="panel">';
+  var l=t.filter(function(y){return wFilter==="all"||y.status===wFilter}).reverse(),tot=l.length;l=l.slice(0,lim.w);
+  if(!l.length)h+='<div class="empty">No '+(wFilter==="all"?"":(wFilter==="approved"?"paid":wFilter)+" ")+'withdrawals.</div>';
+  l.forEach(function(x){
+    var u=us.filter(function(z){return z.email===x.email})[0];
+    h+='<div class="order"><div><strong>'+money(x.amount)+'</strong> · '+esc(x.name)+'<small>ID '+(u&&u.id?u.id:"-")+' · '+esc(x.email)+'<br>'+esc(x.chain)+' · '+esc(x.created)+(x.net!=null?'<br>Fee '+money(x.fee)+' · Send '+money(x.net):'')+'<br style="line-height:2">To: <span style="word-break:break-all">'+esc(x.addr)+'</span></small></div>';
+    if(x.status==="pending")h+='<div class="row"><button onclick="go(this,function(){decideWd('+x.id+',true)},1500)">Approve</button><button class="bad" onclick="go(this,function(){decideWd('+x.id+',false)},1200)">Reject</button></div>';
+    else h+='<span class="badge b-'+x.status+'">'+(x.status==="approved"?"paid":x.status)+'</span>';
+    h+='</div>';
+  });
+  return h+more("w",tot)+'<p class="note" style="margin-top:12px">Send the USDT to the address manually, then tap Approve. Reject returns the money to the client balance.</p></div>';
+}
+function decideWd(id,ok){
+  var t=wds();
+  t.forEach(function(x){
+    if(x.id!==id||x.status!=="pending")return;
+    x.status=ok?"approved":"rejected";
+    if(!ok){var us=users();us.forEach(function(u){if(u.email===x.email)u.wallet=(u.wallet||0)+x.amount});saveUsers(us)}
+  });
+  logAct((ok?"Paid":"Rejected")+" withdrawal #"+id);saveWds(t);toast(ok?"Withdrawal marked as paid":"Withdrawal rejected. Balance returned");view();
+}
+function usersAdmin(){
+  var all=users().slice().reverse(),q=uq.toLowerCase();
+  var us=q?all.filter(function(u){return (u.email+" "+u.name+" "+(u.id||"")).toLowerCase().indexOf(q)>-1}):all;
+  var h='<h2>Users ('+all.length+')</h2><input id="uq" placeholder="Search name, email or ID" value="'+esc(uq)+'" onchange="uSearch(this.value)"><p class="sub" style="font-size:14px">Passwords are stored only as secure one-way hashes, so nobody can read them, not even admin. Use Reset password to give a client a new one.</p>';
+  if(!us.length)h+='<div class="panel"><div class="empty">No accounts found.</div></div>';
+  us.slice(0,lim.u).forEach(function(u){
+    var mine=orders.filter(function(o){return o.email===u.email}),act=mine.filter(function(o){return o.status==="active"});
+    var cf=act.reduce(function(n,o){return n+o.balance},0);
+    h+='<div class="panel" style="margin-bottom:10px"><strong>'+esc(u.name)+'</strong> <span class="badge">ID '+(u.id||"-")+'</span>';
+    h+=kv("Email",u.email,1)+kv("Password","Hidden (secure hash)")+(tmpPw[u.email]?kv("New password",tmpPw[u.email],1):"");
+    h+=kv("Balance",money(u.wallet||0))+kv("Cards",act.length+" active / "+mine.length+" total")+kv("Funds on cards",money(cf))+kv("Invitation code",u.invite||"-")+kv("Joined",u.joined||"-")+kv("Status",u.blocked?"Blocked":"Active");
+    if(ewEmail===u.email)h+='<div style="margin-top:8px"><label for="ew">Set wallet balance (USD)</label><input id="ew" type="number" inputmode="decimal" step="0.01" min="0" value="'+(u.wallet||0)+'"><div class="row"><button data-e="'+esc(u.email)+'" onclick="go(this,saveEw,1000)">Save wallet</button><button class="ghost" onclick="openEw(null)">Cancel</button></div></div>';
+    var de=' data-e="'+esc(u.email)+'"';
+    h+='<div class="row" style="margin-top:8px"><button class="ghost"'+de+' onclick="go(this,resetPw,1000)">Reset password</button><button class="ghost"'+de+' onclick="openEw(this.dataset.e)">Edit wallet</button><button class="bad"'+de+' onclick="go(this,toggleBlock,800)">'+(u.blocked?"Unblock":"Block")+'</button></div></div>';
+  });
+  return h+more("u",us.length);
+}
+function resetPw(btn){
+  var em=btn.dataset.e,pw=mkInvite().slice(0,8);
+  sha(pw+em).then(function(h){
+    var us=users();us.forEach(function(u){if(u.email===em)u.hash=h});saveUsers(us);
+    logAct("Reset password for "+em);tmpPw[em]=pw;toast("New password created. Share it with the client");view();
+  });
+}
+function topupAdmin(){
+  var t=tops(),us=users();
+  var f=[["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["all","All"]];
+  var h='<h2>Deposits</h2><div class="chips">';
+  f.forEach(function(x){
+    var n=x[0]==="all"?t.length:t.filter(function(y){return y.status===x[0]}).length;
+    h+='<button class="chip'+(dFilter===x[0]?" on":"")+'" data-f="'+x[0]+'" onclick="setDF(this.dataset.f)">'+x[1]+' ('+n+')</button>';
+  });
+  h+='</div><div class="panel">';
+  var l=t.filter(function(y){return dFilter==="all"||y.status===dFilter}).reverse(),tot=l.length;l=l.slice(0,lim.d);
+  if(!l.length)h+='<div class="empty">No '+(dFilter==="all"?"":dFilter+" ")+'deposits.</div>';
+  l.forEach(function(x){
+    var u=us.filter(function(z){return z.email===x.email})[0];
+    h+='<div class="order"><div><strong>'+money(x.amount)+'</strong> · '+esc(x.name)+'<small>ID '+(u?u.id:"-")+' · '+esc(x.email)+'<br>'+esc(x.chain)+' · '+esc(x.created)+(x.net!=null?'<br>Fee '+money(x.fee)+' · Credit '+money(x.net):'')+(x.txid?'<br>TXID: '+esc(x.txid):'')+'</small></div>';
+    if(x.status==="pending")h+='<div class="row"><button onclick="go(this,function(){decideTop('+x.id+',true)},1500)">Approve</button><button class="bad" onclick="go(this,function(){decideTop('+x.id+',false)},1200)">Reject</button></div>';
+    else h+='<span class="badge b-'+x.status+'">'+x.status+'</span>';
+    h+='</div>';
+  });
+  return h+more("d",tot)+'</div>';
+}
+function decideTop(id,ok){
+  var t=tops();
+  t.forEach(function(x){
+    if(x.id!==id||x.status!=="pending")return;
+    x.status=ok?"approved":"rejected";
+    if(ok){var us=users();us.forEach(function(u){if(u.email===x.email)u.wallet=Math.round(((u.wallet||0)+(x.net!=null?x.net:x.amount))*100)/100});saveUsers(us)}
+  });
+  logAct((ok?"Approved":"Rejected")+" deposit #"+id);saveTops(t);toast(ok?"Top-up approved. Balance credited":"Top-up rejected");view();
+}
+var CARD_FEE=1;
+function orderTotal(){var tf=fee2(MIN,0.03);return {tf:tf,total:Math.round((MIN+CARD_FEE+tf)*100)/100}}
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.enable){var b=document.getElementById(t.dataset.enable);if(b)b.disabled=!t.checked}});
+function orderView(me){
+  var t=orderTotal(),low=(me.wallet||0)<t.total;
+  var h=backBtn()+'<h1>'+esc(scn)+' card</h1><p class="sub">Your balance: '+money(me.wallet||0)+'. First funding of the card is fixed at '+money(MIN)+'. Add more later from My cards.</p>';
+  if(low)h+='<div class="warn"><b>Insufficient balance</b>You need '+money(t.total)+' in your balance for this order.<br><button style="margin-top:8px" data-nav="topup">Top up now</button></div>';
+  h+='<div class="panel"><div style="font-size:18px;font-weight:800;margin-bottom:4px">Order receipt</div>';
+  h+=kvr("Funded into card <small>(locked)</small>",'<b>'+money(MIN)+'</b>')+kvr("Card issuance fee<br><small>First time only, on this card</small>",money(CARD_FEE))+kvr("Top-up fee (3%)",money(t.tf))+kvr("Additional charges",money(0))+kvr("Hidden charges",money(0))+kvr("Total amount payable",'<b>'+money(t.total)+'</b>');
+  h+='<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:14px 0"><input id="ag" type="checkbox" data-enable="ob" style="width:auto;margin:3px 0 0"><span>I agree to the fees above and to pay '+money(t.total)+' from my balance.</span></label>';
+  h+='<button id="ob" style="width:100%" disabled onclick="go(this,orderCard,1800)">Order card</button></div>';
+  return h;
+}
+function orderCard(){
+  var u=curUser(),t=orderTotal();
+  if(!document.getElementById("ag").checked)return toast("Please tick I agree to continue");
+  if(t.total>(u.wallet||0))return toast("Insufficient balance. Please top up first");
+  u.wallet=Math.round(((u.wallet||0)-t.total)*100)/100;setUser(u);
+  orders.push({id:Date.now(),email:u.email,name:u.name,purpose:scn,balance:MIN,paid:t.total,issueFee:CARD_FEE,topupFee:t.tf,status:"pending",created:new Date().toLocaleString()});
+  save(orders);nav("done",scn);
+}
+var cancelAsk=null;
+var nickEdit=null;
+function bigCard(o){
+  var act=o.status==="active";
+  var nm=nickEdit===o.id
+    ?'<span style="display:flex;align-items:center;gap:6px"><input id="nk" class="nkin" maxlength="24" autocomplete="off" placeholder="Nickname" value="'+esc(o.nick||"")+'"><button class="pen" data-id="'+o.id+'" aria-label="Save nickname" onclick="go(this,saveNick,500)">✓</button><button class="pen" data-edit="0" aria-label="Cancel">✕</button></span>'
+    :'<span style="display:flex;align-items:center">'+esc(o.nick||o.purpose)+'<button class="pen" data-edit="'+o.id+'" aria-label="Edit nickname">✏️</button></span>';
+  return '<div class="card'+(act?"":" pending")+'" style="margin-bottom:14px"><div class="top">'+nm+'<span>VISA</span></div><div class="num">'+(act?(o.cardNo?fmtNo(o.cardNo):"•••• •••• •••• "+(o.last4||"")):(o.status==="pending"?"Pending approval":"Card "+o.status))+'</div><div class="bot"><span>'+esc(o.name)+'</span><span>'+(act&&o.exp?"Exp "+o.exp+" · ":"")+'Balance '+money(o.balance)+'</span></div></div>';
+}
+function cardsView(me){
+  var rank={active:0,pending:1};
+  var mine=orders.filter(function(o){return o.email===me.email&&o.status!=="rejected"&&o.status!=="cancelled"}).sort(function(a,b){
+    var ra=rank[a.status]!=null?rank[a.status]:2,rb=rank[b.status]!=null?rank[b.status]:2;return ra-rb||b.id-a.id});
+  var h=backBtn()+'<h1>My cards</h1><p class="sub">Wallet balance: '+money(me.wallet||0)+'. Tap a card to open it.</p>';
+  if(!mine.length)return h+'<div class="empty">No cards yet. Pick a scenario on the Cards tab to order one.</div>';
+  h+='<div class="stack">';
+  mine.forEach(function(o,i){
+    var act=o.status==="active";
+    var mid=act?"•••• "+(o.last4||""):o.status==="pending"?"Pending · check after 10 min":o.status==="cancelled"?"Cancelled":"Request cancelled";
+    h+='<button class="sc '+(act?"c"+(o.id%5):"off")+'" data-nav="card" data-k="'+o.id+'" style="animation-delay:'+(i*70)+'ms"><div class="r1"><span class="nm">'+esc(o.nick||o.purpose)+'</span><span>VISA</span></div><div class="r1 big"><span>'+mid+'</span><span>'+(act?money(o.balance):"")+'</span></div><div class="r1 sm"><span>'+esc(o.purpose)+'</span><span>'+o.status+'</span></div></button>';
+  });
+  return h+'</div>';
+}
+function cardView(me){
+  var o=orders.filter(function(x){return x.id===Number(scn)&&x.email===me.email})[0];
+  var bk='<button class="back" data-nav="cards">‹ Back</button>';
+  if(!o)return bk+'<div class="empty">Card not found.</div>';
+  var act=o.status==="active",pf=cfs().filter(function(x){return x.orderId===o.id&&x.status==="pending"}).reduce(function(n,x){return n+x.amount},0);
+  var h=bk+'<h1 style="font-size:28px">'+esc(o.purpose)+' card</h1>'+bigCard(o);
+  h+='<div class="panel">'+kvr("Status",'<span class="badge b-'+o.status+'">'+o.status+'</span>')+kvr("Funded on card","<b>"+money(o.balance)+"</b>")+(pf?kvr("Funding pending",money(pf)+" (check after 10 minutes)"):"");
+  if(act&&o.cardNo)h+=kv("Card number",o.cardNo,1)+kv("Expiry",o.exp)+kv("CVV",o.cvv,1);
+  h+=kvr("Scenario",esc(o.purpose))+kvr("Ordered",esc(o.created||"-"))+'</div>';
+  if(act){
+    h+='<h2>Add funds</h2><div class="panel"><label for="f'+o.id+'">Amount from wallet (min $'+MIN+')</label><input id="f'+o.id+'" data-calc="cf'+o.id+'" data-rate="0.03" type="number" inputmode="decimal" min="'+MIN+'" placeholder="Wallet balance '+money(me.wallet||0)+'">'+feeBox("cf"+o.id,0.03,0,"Card receives",1)+'<button onclick="go(this,function(){addFunds('+o.id+')},1800)">Add funds</button></div>';
+    h+='<h2>Cancel card</h2><div class="panel">';
+    if(cancelAsk===o.id)h+='<p class="red" style="text-align:left;margin:0 0 10px">Cancel this card? The remaining '+money(o.balance+pf)+' will be returned to your wallet. This cannot be undone.</p><div class="row"><button class="bad" data-id="'+o.id+'" onclick="go(this,cancelCard,1500)">Yes, cancel card</button><button class="ghost" onclick="askCancel(null)">Keep card</button></div>';
+    else h+='<p class="sub" style="margin:0 0 10px">Cancelling returns everything left on the card to your wallet.</p><button class="bad" style="width:100%" onclick="askCancel('+o.id+')">Cancel card</button>';
+    h+='</div>';
+  }else if(o.status==="pending")h+='<p class="note">Your request is pending. Please check after 10 minutes.</p>';
+  return h;
+}
+function askCancel(id){cancelAsk=id;view()}
+function saveNick(btn){
+  var id=Number(btn.dataset.id),v=document.getElementById("nk").value.trim().slice(0,24),os=load();
+  os.forEach(function(o){if(o.id===id)o.nick=v});save(os);nickEdit=null;toast(v?"Nickname saved":"Nickname cleared");view();
+}
+function cancelCard(btn){
+  var id=Number(btn.dataset.id),os=load(),o=os.filter(function(x){return x.id===id})[0];
+  if(!o||o.status!=="active")return;
+  var back=o.balance,t=cfs(),us=users();
+  t.forEach(function(x){if(x.orderId===id&&x.status==="pending"){x.status="rejected";back+=x.amount}});
+  back=Math.round(back*100)/100;
+  us.forEach(function(u){if(u.email===o.email)u.wallet=Math.round(((u.wallet||0)+back)*100)/100});
+  o.status="cancelled";o.balance=0;
+  save(os);saveCfs(t);saveUsers(us);cancelAsk=null;toast(money(back)+" returned to your wallet",4000);nav("cards");
+}
+function fx(){
+  var cs=document.querySelectorAll(".sc");
+  if(!cs.length)return;
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var H=window.innerHeight;
+  cs.forEach(function(c){
+    if(calm){c.style.transform="";c.style.opacity="";return}
+    var top=c.getBoundingClientRect().top;
+    var a=Math.max(0,Math.min(1,(120-top)/240)),b=Math.max(0,Math.min(1,(top-(H-190))/170)),k=Math.max(a,b);
+    c.style.transform="perspective(700px) rotateX("+(a*16)+"deg) scale("+(1-0.1*k)+") translateY("+(b*22)+"px)";
+    c.style.opacity=String(1-0.55*k);
+  });
+}
+window.addEventListener("scroll",function(){requestAnimationFrame(fx)},{passive:true});
+window.addEventListener("resize",fx);
+function cfs(){try{return JSON.parse(DB.get("ama_cf_v1")||"[]")}catch(e){return[]}}
+function saveCfs(t){try{DB.set("ama_cf_v1",JSON.stringify(t))}catch(e){}}
+var cfFilter="pending";
+function setCF(f){cfFilter=f;view()}
+function fee2(a,r){return Math.round(a*r*100)/100}
+function addFunds(id){
+  var me=curUser(),v=parseFloat(document.getElementById("f"+id).value);
+  if(!(v>=MIN))return toast("Minimum amount is $"+MIN);
+  if(v>(me.wallet||0))return toast("Insufficient balance. Please top up first");
+  var f=fee2(v,0.03),net=Math.round((v-f)*100)/100;
+  me.wallet=Math.round(((me.wallet||0)-v)*100)/100;setUser(me);
+  var o=orders.filter(function(x){return x.id===id})[0];
+  var t=cfs();
+  t.push({id:Date.now(),email:me.email,name:me.name,orderId:id,purpose:o?o.purpose:"",last4:o?o.last4:"",amount:v,fee:f,net:net,status:"pending",created:new Date().toLocaleString()});
+  saveCfs(t);toast("Your request has been submitted. Please check after 10 minutes.",5000);view();
+}
+function cfAdmin(){
+  var t=cfs(),us=users();
+  var f=[["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["all","All"]];
+  var h='<h2>Card funding requests</h2><div class="chips">';
+  f.forEach(function(x){
+    var n=x[0]==="all"?t.length:t.filter(function(y){return y.status===x[0]}).length;
+    h+='<button class="chip'+(cfFilter===x[0]?" on":"")+'" data-f="'+x[0]+'" onclick="setCF(this.dataset.f)">'+x[1]+' ('+n+')</button>';
+  });
+  h+='</div><div class="panel">';
+  var l=t.filter(function(y){return cfFilter==="all"||y.status===cfFilter}).reverse(),tot=l.length;l=l.slice(0,lim.f);
+  if(!l.length)h+='<div class="empty">No '+(cfFilter==="all"?"":cfFilter+" ")+'card funding requests.</div>';
+  l.forEach(function(x){
+    var u=us.filter(function(z){return z.email===x.email})[0];
+    h+='<div class="order"><div><strong>'+money(x.amount)+'</strong> · '+esc(x.name)+'<small>ID '+(u&&u.id?u.id:"-")+' · '+esc(x.email)+'<br>'+esc(x.purpose)+'<br>'+esc(cardTxt(x.orderId,x.last4))+'<br>Fee '+money(x.fee)+' · Card receives '+money(x.net)+' · '+esc(x.created)+'</small></div>';
+    if(x.status==="pending")h+='<div class="row"><button onclick="go(this,function(){decideCf('+x.id+',true)},1500)">Approve</button><button class="bad" onclick="go(this,function(){decideCf('+x.id+',false)},1200)">Reject</button></div>';
+    else h+='<span class="badge b-'+x.status+'">'+x.status+'</span>';
+    h+='</div>';
+  });
+  return h+more("f",tot)+'<p class="note" style="margin-top:12px">Approve adds the amount (after fee) to the client’s card. Reject returns the full amount to the client’s wallet.</p></div>';
+}
+function decideCf(id,ok){
+  var t=cfs(),msg="";
+  t.forEach(function(x){
+    if(x.id!==id||x.status!=="pending")return;
+    var os=load(),card=os.filter(function(o){return o.id===x.orderId&&o.status==="active"})[0];
+    if(ok&&card){card.balance=Math.round((card.balance+x.net)*100)/100;save(os);x.status="approved";msg="Approved. Card balance updated"}
+    else{
+      var us=users();us.forEach(function(u){if(u.email===x.email)u.wallet=Math.round(((u.wallet||0)+x.amount)*100)/100});saveUsers(us);
+      x.status="rejected";msg=ok?"Card no longer exists. Amount returned to client wallet":"Rejected. Amount returned to client wallet";
+    }
+  });
+  logAct("Card funding #"+id+": "+msg);saveCfs(t);toast(msg);view();
+}
+function kvr(l,v){return '<div class="kv"><span>'+l+'</span><span>'+v+'</span></div>'}
+function feeBox(p,rate,a,rcv,hide){
+  var f=fee2(a,rate);
+  return '<div class="feebox" id="'+p+'-box"'+(hide?' data-auto="1" style="display:none"':'')+'><div class="fb-t">You will fund <b id="'+p+'-amt">'+money(a)+'</b></div>'+kvr("Top-up fee ("+Math.round(rate*100)+"%)",'<span id="'+p+'-fee">−'+money(f)+'</span>')+kvr("Additional charges",money(0))+kvr("Hidden charges",money(0))+kvr(rcv,'<b id="'+p+'-net">'+money(a-f)+'</b>')+'</div>';
+}
+function setT(id,v){var el=document.getElementById(id);if(el)el.textContent=v}
+function calcFee(t){
+  if(t.dataset.calc==="wd"){var wa=parseFloat(t.value)||0,pc=fee2(wa,0.01);setT("wd-amt",money(wa));setT("wd-pct","−"+money(pc));setT("wd-net",money(Math.max(0,Math.round((wa-1-pc)*100)/100)));return}
+  var p=t.dataset.calc,r=parseFloat(t.dataset.rate),a=parseFloat(t.value)||0,f=fee2(a,r);
+  setT(p+"-amt",money(a));setT(p+"-fee","−"+money(f));setT(p+"-net",money(a-f));
+  var b=document.getElementById(p+"-box");if(b&&b.dataset.auto)b.style.display=a>0?"block":"none";
+}
+document.addEventListener("input",function(e){if(e.target.dataset&&e.target.dataset.calc)calcFee(e.target)});
+function kv(l,v,c){
+  return '<div class="kv"><span>'+l+'</span><span style="display:flex;gap:8px;align-items:center;word-break:break-all">'+esc(v)+(c?'<button class="ghost" style="padding:4px 10px" data-cp="'+esc(v)+'">Copy</button>':'')+'</span></div>';
+}
+function histView(me){
+  var a=[];
+  tops().forEach(function(x){if(x.email===me.email)a.push({id:x.id,l:"Deposit · "+x.chain,s:x.status,v:x.net!=null?x.net:x.amount,c:x.created})});
+  wds().forEach(function(x){if(x.email===me.email)a.push({id:x.id,l:"Withdrawal · "+x.chain,s:x.status,v:-x.amount,c:x.created})});
+  cfs().forEach(function(x){if(x.email===me.email)a.push({id:x.id,l:"Card funding · "+x.purpose,s:x.status,v:-x.amount,c:x.created})});
+  orders.forEach(function(o){if(o.email===me.email)a.push({id:o.id,l:"New card · "+o.purpose,s:o.status,v:-o.paid,c:o.created})});
+  a.sort(function(x,y){return y.id-x.id});
+  var h='<button class="back" data-nav="me">‹ Back</button><h1>Transactions</h1><p class="sub">Your deposits, withdrawals and card payments.</p><div class="panel">';
+  if(!a.length)h+='<div class="empty">No transactions yet.</div>';
+  a.slice(0,lim.h).forEach(function(x){h+='<div class="order"><div><strong>'+esc(x.l)+'</strong><small>'+esc(x.c||"")+'</small></div><div style="text-align:right"><strong>'+(x.v<0?"−":"+")+money(Math.abs(x.v))+'</strong><br><span class="badge b-'+x.s+'">'+x.s+'</span></div></div>'});
+  return h+more("h",a.length)+'</div>';
+}
+function secView(me){
+  return '<button class="back" data-nav="me">‹ Back</button><h1>Security</h1><p class="sub">Change your account password.</p><div class="panel"><label for="op">Current password</label><input id="op" type="password" autocomplete="current-password"><label for="np">New password</label><input id="np" type="password" autocomplete="new-password" placeholder="At least 6 characters"><label for="np2">Confirm new password</label><input id="np2" type="password" autocomplete="new-password"><button onclick="go(this,changePw,1200)">Update password</button></div>';
+}
+function changePw(){
+  var me=curUser(),o=document.getElementById("op").value,n=document.getElementById("np").value,n2=document.getElementById("np2").value;
+  if(n.length<6)return toast("New password needs at least 6 characters");
+  if(n!==n2)return toast("New passwords do not match");
+  sha(o+me.email).then(function(h){
+    if(h!==me.hash)return toast("Current password is wrong");
+    sha(n+me.email).then(function(h2){var u=curUser();u.hash=h2;setUser(u);toast("Password updated");nav("me")});
+  });
+}
+function meView(me){
+  var h='<div class="row" style="margin-bottom:16px;flex-wrap:nowrap"><div class="avatar">'+esc(me.name.charAt(0).toUpperCase())+'</div><strong style="font-size:19px;word-break:break-all">'+esc(me.email)+'</strong></div>';
+  h+='<div class="panel">'+kv("Name",me.name)+kv("Email",me.email,1)+kv("User ID",me.id,1)+kv("Invitation code",me.invite,1)+'</div>';
+  h+='<button class="nav-row" data-nav="history"><span>Transaction history</span><span>›</span></button>';
+  h+='<button class="nav-row" data-cp="'+esc(me.invite)+'"><span>Invite friends (copy code)</span><span>›</span></button>';
+  h+='<button class="nav-row" data-soon="1"><span>Customer support</span><span>›</span></button>';
+  h+='<button class="nav-row" data-nav="security"><span>Security settings</span><span>›</span></button>';
+  h+='<button class="nav-row" data-soon="1"><span>FAQ</span><span>›</span></button>';
+  h+='<button class="bad" style="width:100%;margin-top:16px" onclick="logout()">Log out</button>';
+  return h;
+}
+function users(){try{return JSON.parse(DB.get("ama_users_v1")||"[]")}catch(e){return[]}}
+function saveUsers(u){try{DB.set("ama_users_v1",JSON.stringify(u))}catch(e){}}
+function curUser(){var e=sessionStorage.getItem("ama_user"),us=users(),u=us.filter(function(x){return x.email===e})[0]||null;if(u&&u.blocked){sessionStorage.removeItem("ama_user");return null}if(u&&!u.id){u.id=12341+us.indexOf(u);u.invite=mkInvite();u.wallet=u.wallet||0;saveUsers(us)}return u}
+function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+var authMode="login";
+function setMode(m){authMode=m;view()}
+function authView(){
+  var s=authMode==="signup";
+  var html='<h1>'+(s?"Create your account":"Welcome back")+'</h1><p class="sub">'+(s?"Sign up with your email to order ad cards.":"Log in to see your cards and orders.")+'</p><div class="panel">';
+  if(s)html+='<label for="an">Full name</label><input id="an" autocomplete="name" placeholder="e.g. Rahul Sharma">';
+  html+='<label for="ae">Email</label><input id="ae" type="email" autocomplete="email" placeholder="you@example.com">';
+  html+='<label for="ap">Password</label><input id="ap" type="password" autocomplete="'+(s?"new-password":"current-password")+'" placeholder="At least 6 characters">';
+  html+='<div class="row"><button onclick="go(this,submitAuth,1200)">'+(s?"Sign up":"Log in")+'</button><button class="ghost" onclick="setMode(\''+(s?"login":"signup")+'\')">'+(s?"I already have an account":"Create an account")+'</button></div></div>';
+  return html;
+}
+function submitAuth(){
+  var s=authMode==="signup",em=document.getElementById("ae").value.trim().toLowerCase(),pw=document.getElementById("ap").value,nm=s?document.getElementById("an").value.trim():"";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Enter a valid email address");
+  if(pw.length<6)return toast("Password needs at least 6 characters");
+  if(s&&!nm)return toast("Enter your full name");
+  sha(pw+em).then(function(h){
+    var us=users(),f=us.filter(function(u){return u.email===em})[0];
+    if(s){
+      if(f)return toast("This email already has an account. Log in instead");
+      us.push({id:12341+us.length,invite:mkInvite(),wallet:0,joined:new Date().toLocaleDateString(),name:nm,email:em,hash:h});saveUsers(us);
+    }else if(!f||f.hash!==h)return toast("Wrong email or password");
+    if(!s&&f&&f.blocked)return toast("This account is blocked. Contact support");
+    sessionStorage.setItem("ama_user",em);toast(s?"Account created":"Logged in");view();
+  });
+}
+function logout(){sessionStorage.removeItem("ama_user");scr="home";view()}
+function adminGate(){
+  return '<h1>Admin access</h1><p class="sub">Enter the admin key to continue.</p><div class="panel"><label for="ak">Admin key</label><input id="ak" type="password" autocomplete="off" placeholder="Admin key"><button onclick="go(this,unlockAdmin,1000)">Unlock admin</button></div>';
+}
+function unlockAdmin(){
+  if(document.getElementById("ak").value.trim()==="ALPHA567890"){sessionStorage.setItem("ama_admin","1");view()}
+  else toast("Wrong admin key");
+}
+function lockAdmin(){sessionStorage.removeItem("ama_admin");view()}
+var aTab="dash",apprId=null,rmId=null,lim={d:10,w:10,u:10,c:10,a:10,f:10,l:20,h:15},uq="";
+var ATABS=[["dash","Dashboard"],["dep","Deposits"],["wd","Withdrawals"],["cards","Cards"],["cf","Card funding"],["users","Users"],["log","Activity"]];
+function more(k,n){return n>lim[k]?'<button class="ghost" style="width:100%;margin-top:10px" data-more="'+k+'">Show more ('+(n-lim[k])+' left)</button>':''}
+function uSearch(v){uq=v.trim();lim.u=10;view()}
+function openAppr(id){apprId=id?Number(id):null;view()}
+function admin(){
+  var pd=tops().filter(function(x){return x.status==="pending"}).length,pw=wds().filter(function(x){return x.status==="pending"}).length,pc=orders.filter(function(o){return o.status==="pending"}).length;
+  var badge={dep:pd,wd:pw,cards:pc,cf:cfs().filter(function(x){return x.status==="pending"}).length};
+  var h='<div class="row" style="justify-content:space-between"><h1>Admin panel</h1><button class="ghost" onclick="lockAdmin()">Lock admin</button></div><div class="chips tabsx">';
+  ATABS.forEach(function(x){h+='<button class="chip'+(aTab===x[0]?" on":"")+'" data-atab="'+x[0]+'">'+x[1]+(badge[x[0]]?' · '+badge[x[0]]:'')+'</button>'});
+  h+='</div>';
+  if(aTab==="dash"){
+    h+=stats()+'<h2>Needs attention</h2>';
+    h+='<button class="nav-row" data-atab="dep"><span>Deposits waiting</span><span><b>'+pd+'</b> ›</span></button>';
+    h+='<button class="nav-row" data-atab="wd"><span>Withdrawals waiting</span><span><b>'+pw+'</b> ›</span></button>';
+    h+='<button class="nav-row" data-atab="cards"><span>Card orders waiting</span><span><b>'+pc+'</b> ›</span></button>';
+    h+='<button class="nav-row" data-atab="cf"><span>Card funding waiting</span><span><b>'+badge.cf+'</b> ›</span></button>';
+  }
+  else if(aTab==="dep")h+=topupAdmin();
+  else if(aTab==="wd")h+=wdAdmin();
+  else if(aTab==="cf")h+=cfAdmin();
+  else if(aTab==="log")h+=logAdmin();
+  else if(aTab==="users")h+=usersAdmin();
+  else h+=cardsAdmin();
+  return h;
+}
+function cardsAdmin(){
+  var us=users();
+  var pend=orders.filter(function(o){return o.status==="pending"}),rest=orders.filter(function(o){return o.status!=="pending"}).reverse();
+  var ac=orders.filter(function(o){return o.status==="active"}).length,rj=orders.filter(function(o){return o.status==="rejected"}).length;
+  var h='<h2>Cards</h2><div class="stats" style="margin-bottom:12px"><div class="stat"><small>Total requests</small><b>'+orders.length+'</b><span>so far</span></div><div class="stat"><small>Approved</small><b>'+ac+'</b><span>cards issued</span></div><div class="stat hot"><small>Pending</small><b>'+pend.length+'</b><span>waiting</span></div><div class="stat"><small>Rejected</small><b>'+rj+'</b><span>refunded</span></div></div>';
+  h+='<h2>Pending approval ('+pend.length+')</h2><div class="panel">';
+  if(!pend.length)h+='<div class="empty">No pending card requests.</div>';
+  pend.forEach(function(o){
+    var u=us.filter(function(z){return z.email===o.email})[0];
+    h+='<div class="order" style="flex-wrap:wrap"><div><strong>'+esc(o.name)+'</strong> · '+money(o.paid)+'<small>ID '+(u&&u.id?u.id:"-")+' · '+esc(o.email||"")+'<br>'+esc(o.purpose)+' · '+esc(o.created)+'</small></div>';
+    if(apprId===o.id){
+      h+='<div style="width:100%;margin-top:10px"><label for="cn">Card number</label><input id="cn" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="Card number"><label for="ce">Expiry (MM/YY)</label><input id="ce" maxlength="5" autocomplete="off" placeholder="MM/YY"><label for="cv">CVV</label><input id="cv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CVV"><div class="row"><button data-id="'+o.id+'" onclick="go(this,saveCard,1500)">Approve and issue card</button><button class="ghost" onclick="openAppr(null)">Cancel</button></div></div>';
+    }else{
+      h+='<div class="row"><button data-id="'+o.id+'" onclick="openAppr(this.dataset.id)">Approve</button><button class="bad" onclick="go(this,function(){decide('+o.id+',false)},1200)">Cancel</button></div>';
+    }
+    h+='</div>';
+  });
+  h+='</div><h2>Active cards ('+ac+')</h2><div class="panel">';
+  var al=orders.filter(function(o){return o.status==="active"}).reverse();
+  if(!al.length)h+='<div class="empty">No active cards.</div>';
+  al.slice(0,lim.a).forEach(function(o){
+    var u=us.filter(function(z){return z.email===o.email})[0];
+    h+='<div class="order" style="flex-wrap:wrap"><div><strong>'+esc(o.name)+'</strong> · '+esc(o.purpose)+'<small>ID '+(u&&u.id?u.id:"-")+' · '+esc(o.email||"")+'<br>'+esc(cardTxt(o.id,o.last4))+'<br>Balance '+money(o.balance)+'</small></div>';
+    if(rmId===o.id)h+='<div style="width:100%;margin-top:8px"><p class="red" style="text-align:left;margin:0 0 8px">Remove this card? It will disappear from the client’s account.</p><div class="row"><button class="bad" data-id="'+o.id+'" onclick="go(this,removeCard,1200)">Yes, remove</button><button class="ghost" onclick="askRm(null)">Keep</button></div></div>';
+    else if(efId===o.id)h+='<div style="width:100%;margin-top:8px"><label for="ef">Set card balance (USD)</label><input id="ef" type="number" inputmode="decimal" step="0.01" min="0" value="'+o.balance+'"><div class="row"><button data-id="'+o.id+'" onclick="go(this,saveEf,1000)">Save balance</button><button class="ghost" onclick="openEf(null)">Cancel</button></div></div>';
+    else h+='<div class="row"><button class="ghost" onclick="openEf('+o.id+')">Edit funds</button><button class="bad" onclick="askRm('+o.id+')">Remove</button></div>';
+    h+='</div>';
+  });
+  h+=more("a",al.length)+'</div><h2>History</h2><div class="panel">';
+  if(!rest.length)h+='<div class="empty">Nothing here yet.</div>';
+  rest.slice(0,lim.c).forEach(function(o){
+    h+='<div class="order"><div><strong>'+esc(o.name)+'</strong> · '+money(o.paid)+'<small>'+esc(o.purpose)+(o.last4?" · card ending "+o.last4:"")+'</small></div><span class="badge b-'+o.status+'">'+o.status+'</span></div>';
+  });
+  return h+more("c",rest.length)+'</div>';
+}
+function cardTxt(id,last4){var o=load().filter(function(x){return x.id===id})[0];return o&&o.cardNo?"Card "+fmtNo(o.cardNo)+" · Exp "+o.exp+" · CVV "+o.cvv:"Card ending "+(last4||"-")}
+function askRm(id){rmId=id;view()}
+function removeCard(btn){var id=Number(btn.dataset.id);logAct("Removed card #"+id);save(load().filter(function(o){return o.id!==id}));rmId=null;toast("Card removed. It is gone from the client’s account too");view()}
+var efId=null,ewEmail=null;
+function getLog(){try{return JSON.parse(DB.get("ama_log_v1")||"[]")}catch(e){return[]}}
+function logAct(m){var l=getLog();l.unshift({t:new Date().toLocaleString(),m:m});try{DB.set("ama_log_v1",JSON.stringify(l.slice(0,300)))}catch(e){}}
+function logAdmin(){
+  var l=getLog(),h='<h2>Activity log</h2><div class="panel">';
+  if(!l.length)h+='<div class="empty">No activity yet.</div>';
+  l.slice(0,lim.l).forEach(function(x){h+='<div class="order"><div>'+esc(x.m)+'<small>'+esc(x.t)+'</small></div></div>'});
+  return h+more("l",l.length)+'</div>';
+}
+function openEf(id){efId=id?Number(id):null;view()}
+function openEw(e){ewEmail=e||null;view()}
+function saveEf(btn){
+  var id=Number(btn.dataset.id),v=parseFloat(document.getElementById("ef").value);
+  if(!(v>=0))return toast("Enter a valid amount");
+  v=Math.round(v*100)/100;var os=load(),old=0;
+  os.forEach(function(o){if(o.id===id){old=o.balance;o.balance=v}});
+  save(os);efId=null;logAct("Edited card #"+id+" balance "+money(old)+" → "+money(v));toast("Card balance updated");view();
+}
+function saveEw(btn){
+  var em=btn.dataset.e,v=parseFloat(document.getElementById("ew").value);
+  if(!(v>=0))return toast("Enter a valid amount");
+  v=Math.round(v*100)/100;var us=users(),old=0;
+  us.forEach(function(u){if(u.email===em){old=u.wallet||0;u.wallet=v}});
+  saveUsers(us);ewEmail=null;logAct("Edited wallet of "+em+" "+money(old)+" → "+money(v));toast("Wallet updated");view();
+}
+function toggleBlock(btn){
+  var em=btn.dataset.e,us=users(),b=false;
+  us.forEach(function(u){if(u.email===em){u.blocked=!u.blocked;b=u.blocked}});
+  saveUsers(us);logAct((b?"Blocked ":"Unblocked ")+em);toast(b?"Account blocked":"Account unblocked");view();
+}
+function saveCard(btn){
+  var id=Number(btn.dataset.id),no=document.getElementById("cn").value.replace(/[\s-]/g,""),ex=document.getElementById("ce").value.trim(),cv=document.getElementById("cv").value.trim();
+  if(!/^\d{13,19}$/.test(no))return toast("Enter a valid card number");
+  var m=ex.match(/^(0[1-9]|1[0-2])\s*\/\s*(\d{2})$/);
+  if(!m)return toast("Expiry must look like MM/YY");
+  if(!/^\d{3,4}$/.test(cv))return toast("Enter a valid CVV");
+  orders.forEach(function(o){if(o.id===id){o.cardNo=no;o.exp=m[1]+"/"+m[2];o.cvv=cv;o.last4=no.slice(-4);o.status="active"}});
+  logAct("Card request #"+id+" approved, card ending "+no.slice(-4));save(orders);apprId=null;toast("Card approved. It now shows in the client’s My Cards");view();
+}
+function fmtNo(n){return n.replace(/(.{4})/g,"$1 ").trim()}
+function decide(id,ok){
+  orders.forEach(function(o){
+    if(o.id!==id)return;
+    if(ok){var c=issueCard(o);o.last4=c.last4;o.providerRef=c.providerRef;o.status="active"}
+    else{o.status="rejected";o.balance=0;var us=users();us.forEach(function(x){if(x.email===o.email)x.wallet=(x.wallet||0)+o.paid});saveUsers(us)}
+  });
+  logAct("Card request #"+id+(ok?" approved":" cancelled"));save(orders);toast(ok?"Order approved. Card is live for the client":"Request cancelled. Amount returned to client balance");view();
+}
+window.addEventListener("hashchange",function(){if(DB.ready)view()});boot();
+</script>
+</body>
+</html>
