@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head> <link rel="manifest" href="manifest.json">
 <meta charset="utf-8">
 <title>Alpha Media Agency – Ad Cards</title>
 <meta name="claude:search" content="Alpha Media Agency ad card ordering demo. A client view to order an advertising card with a minimum $10 top-up and see their cards, and an admin view to approve or reject pending orders. Works like a small card-issuing dashboard or prepaid ad-spend portal.">
@@ -120,7 +120,11 @@ button:disabled{opacity:.75;cursor:wait}
 .pen{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:2px 9px;font-size:14px;margin-left:6px;line-height:1.4}
 </style>
 </head>
-<body>
+<body> <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 <div class="wrap">
 <header>
 <div class="logo">Alpha Media Agency</div>
