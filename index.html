@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head> <link rel="manifest" href="manifest.json">
 <meta charset="utf-8">
 <title>Alpha Media Agency – Ad Cards</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -127,7 +127,11 @@ button:disabled{opacity:.75;cursor:wait}
 .linkbtn{background:none;color:var(--brand);padding:0;font-weight:600;font-size:14px}
 </style>
 </head>
-<body>
+<body> <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 <div class="wrap">
 <header>
 <div class="logo">Alpha Media Agency</div>
