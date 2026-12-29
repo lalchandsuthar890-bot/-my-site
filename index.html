@@ -763,8 +763,8 @@ function submitLogin(){
   if(up&&!strong(p))return aSay("Password mein 8+ characters, capital, small, number aur symbol chahiye");
   if(Date.now()<lockUntil)return aSay("Bahut baar galat password. 1 minute rukein");
   A_BUSY=true;A_MSG="";view();
-  if(up)a.createUserWithEmailAndPassword(e,p).then(function(r){return r.user.updateProfile({displayName:n}).then(function(){return r.user.sendEmailVerification()})}).then(function(){return a.signOut()}).then(function(){authMode="login";aSay("Verify link "+e+" par bheja hai. Link dabakar yahan log in karein (spam bhi dekhein)")}).catch(function(x){aSay(aErr(x))});
-  else a.signInWithEmailAndPassword(e,p).then(function(r){tries=0;if(!r.user.emailVerified)return r.user.sendEmailVerification().catch(function(){}).then(function(){return a.signOut()}).then(function(){aSay("Email verify nahi hai. Inbox mein link dabayein, phir log in karein")});otpStart(r.user)}).catch(function(x){if(++tries>=5){tries=0;lockUntil=Date.now()+60000}aSay(aErr(x))});
+ if(up)a.createUserWithEmailAndPassword(e,p).then(function(r){return r.user.updateProfile({displayName:n}).then(function(){otpStart(r.user)})}).catch(function(x){aSay(aErr(x))});
+else a.signInWithEmailAndPassword(e,p).then(function(r){tries=0;otpStart(r.user)}).catch(function(x){if(++tries>=5){tries=0;lockUntil=Date.now()+60000}aSay(aErr(x))});
 }
 document.addEventListener("click",function(ev){var b=ev.target.closest("#ago,#afg");if(!b)return;if(b.id==="ago")return submitLogin();
   var e=document.getElementById("ae").value.trim();if(!emailOk(e))return aSay("Pehle apna email daalein");fa().sendPasswordResetEmail(e).then(function(){aSay("Agar account hai to reset link email par bhej diya")}).catch(function(x){aSay(aErr(x))})});
@@ -781,7 +781,7 @@ function finishLogin(gu){
   })();
 }
 function watchAuth(){var a=fa();if(!a)return;a.onAuthStateChanged(function(u){var s=sg("ama_user");
-  if(!u||!u.emailVerified){if(s){sr("ama_user");view()}return}
+ if(!u){if(s)sr("ama_user");view();return}
   if(!otpOk(u)){if(!OTPW&&!A_BUSY){if(s){sr("ama_user");view()}a.signOut()}return}
   if(!s||s.toLowerCase()!==String(u.email).toLowerCase())finishLogin(u)})}
 function passConfirm(pw){var u=fa()&&fa().currentUser;if(!u||!pw)return Promise.reject();return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw))}
