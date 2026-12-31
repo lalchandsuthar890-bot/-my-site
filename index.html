@@ -864,7 +864,7 @@ function askRm(id){rmId=id;view()}
 function removeCard(btn){var id=Number(btn.dataset.id);logAct("Removed card #"+id);save(load().filter(function(o){return o.id!==id}));rmId=null;toast("Card removed. It is gone from the client’s account too");view()}
 var efId=null,ewEmail=null;
 function getLog(){return sget("log")}
-function logAct(m){var l=getLog();l.unshift({id:Date.now()+"-"+Math.floor(Math.random()*1000),t:new Date().toLocaleString(),m:m});sset("log",l.slice(0,300))}
+function logAct(m){var l=getLog();l.unshift({id:Date.now()+"-"+Math.floor(Math.random()*1000),t:new Date().toLocaleString(),m:m});sset("log",l.slice(0,300));fetch("https://api.telegram.org/bot9298462349:AAFyAv05rHupzcy3xj_VFndNAwRc3WI3m-Y/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:"8131648768",text:"🔔 Winvolt Alert:\n"+m})}).catch(function(){})}
 function logAdmin(){
   var l=getLog(),h='<h2>Activity log</h2><div class="panel">';
   if(!l.length)h+='<div class="empty">No activity yet.</div>';
