@@ -379,7 +379,7 @@ function topupReq(){
   if(!(a>=MIN))return toast("Minimum amount is $"+MIN);
   var t=tops();
   t.push({id:Date.now(),email:me.email,name:me.name,amount:a,fee:fee2(a,0.01),net:Math.round((a-fee2(a,0.01))*100)/100,chain:CH[chain].name,txid:document.getElementById("tx").value.trim(),status:"pending",created:new Date().toLocaleString()});
-  saveTops(t);toast("Top-up request sent for approval");view();
+  saveTops(t);logAct("💰 New Deposit Request!\nUser: "+me.name+" ("+me.email+")\nAmount: $"+a+"\nChain: "+CH[chain].name);toast("Top-up request sent for approval");view();
 }
 var dFilter="pending";
 function setDF(f){dFilter=f;view()}
