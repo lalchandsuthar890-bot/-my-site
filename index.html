@@ -610,7 +610,7 @@ function addFunds(id){
   var o=orders.filter(function(x){return x.id===id})[0];
   var t=cfs();
   t.push({id:Date.now(),email:me.email,name:me.name,orderId:id,purpose:o?o.purpose:"",last4:o?o.last4:"",amount:v,fee:f,net:net,status:"pending",created:new Date().toLocaleString()});
-  saveCfs(t);toast("Your request has been submitted. Please check after 10 minutes.",5000);view();
+ saveCfs(t);logAct("💳 New Card Funding Request!\nUser: "+me.name+" ("+me.email+")\nAmount: $"+v+" (Fee: $"+f+", Net: $"+net+")\nCard: "+(o&&o.last4?"*"+o.last4:id));toast("Your request has been submitted. Please check after 10 minutes.",5000);view();
 }
 function cfAdmin(){
   var t=cfs(),us=users();
